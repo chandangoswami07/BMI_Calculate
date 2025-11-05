@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="hi">
+  <head>
+    <meta charset="utf-8" />
+    <title>BMI Calculator</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      body {
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans",
+          sans-serif;
+        padding: 20px;
+        max-width: 700px;
+        margin: 0 auto;
+        background-image: url("https://images.unsplash.com/photo-1558611848-73f7eb4001a1");
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        color: #fff;
+        backdrop-filter: blur(6px);
+      }
+
+      h1 {
+        text-align: center;
+        background: rgba(46, 204, 113, 0.3);
+        color: #eafaf1;
+        padding: 12px;
+        border-radius: 12px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.6);
+      }
+
+      p {
+        background: rgba(0, 0, 0, 0.4);
+        padding: 10px 14px;
+        border-radius: 10px;
+        color: #eaeaea;
+      }
+
+      label {
+        display: block;
+        margin-top: 12px;
+        font-weight: 600;
+        background: rgba(0, 0, 0, 0.4);
+        padding: 8px;
+        border-radius: 8px;
+        color: #f9f9f9;
+      }
+
+      input,
+      select {
+        padding: 8px;
+        width: 100%;
+        box-sizing: border-box;
+        margin-top: 6px;
+        border-radius: 6px;
+        border: none;
+        outline: none;
+        background: rgba(0, 0, 0, 0.5); /* darker background */
+        color: #fff;
+        appearance: none;
+      }
+
+      /* Dropdown list items (works on Chrome/Edge/Safari) */
+      select option {
+        background-color: #1c1c1c;
+        color: #fff;
+      }
+
+      /* Firefox specific fix */
+      select:-moz-focusring {
+        color: transparent;
+        text-shadow: 0 0 0 #fff;
+      }
+
+      input::placeholder {
+        color: #eee;
+      }
+
+      button {
+        margin-top: 16px;
+        padding: 12px 16px;
+        border-radius: 10px;
+        cursor: pointer;
+        background-color: rgba(39, 174, 96, 0.9);
+        color: white;
+        font-weight: bold;
+        border: none;
+        width: 100%;
+        transition: 0.3s;
+      }
+
+      /* New style for the translation button */
+      #translateBtn {
+        background-color: rgba(52, 152, 219, 0.9); /* Blue color */
+        margin-bottom: 12px;
+      }
+
+      #translateBtn:hover {
+        background-color: rgba(41, 128, 185, 0.95);
+        transform: scale(1.02);
+      }
+
+      button:hover {
+        background-color: rgba(30, 132, 73, 0.95);
+        transform: scale(1.02);
+      }
+
+      .result {
+        margin-top: 20px;
+        padding: 16px;
+        border-radius: 12px;
+        background: rgba(0, 0, 0, 0.5);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        color: #f3f3f3;
+      }
+
+      .highlight {
+        font-weight: 700;
+        color: #2ecc71;
+      }
+
+      .suggestions {
+        margin-top: 12px;
+        background: rgba(46, 204, 113, 0.2);
+        padding: 10px;
+        border-radius: 8px;
+        border-left: 4px solid #2ecc71;
+      }
+
+      .precautions {
+        margin-top: 8px;
+        background: rgba(243, 156, 18, 0.2);
+        padding: 10px;
+        border-radius: 8px;
+        border-left: 4px solid #f39c12;
+      }
+
+      ul {
+        margin: 6px 0 0 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1 id="title"> BMI कैलकुलेटर</h1>
+    <p id="description">
+      अपनी ऊँचाई और वज़न डालें — मैं बताऊँगा कि आपका BMI क्या है और आपको क्या
+      ध्यान रखना चाहिए।
+    </p>
+
+    <label id="systemLabel"
+      >System चुनें:
+      <select id="system">
+        <option value="metric">Metric (kg, cm)</option>
+        <option value="imperial">Imperial (lb, ft+in)</option>
+      </select>
+    </label>
+
+    <div id="metricInputs">
+      <label id="heightCmLbl"
+        >ऊँचाई (cm):
+        <input
+          type="number"
+          id="heightCm"
+          min="30"
+          max="300"
+          step="0.1"
+          placeholder="उदा: 170"
+        />
+      </label>
+      <label id="weightKgLbl"
+        >वज़न (kg):
+        <input
+          type="number"
+          id="weightKg"
+          min="1"
+          max="500"
+          step="0.1"
+          placeholder="उदा: 65"
+        />
+      </label>
+    </div>
+
+    <div id="imperialInputs" style="display: none">
+      <label id="heightFtLbl"
+        >ऊँचाई — feet:
+        <input
+          type="number"
+          id="heightFt"
+          min="1"
+          max="8"
+          step="1"
+          placeholder="उदा: 5"
+        />
+      </label>
+      <label id="heightInLbl"
+        >ऊँचाई — inches:
+        <input
+          type="number"
+          id="heightIn"
+          min="0"
+          max="11"
+          step="1"
+          placeholder="उदा: 7"
+        />
+      </label>
+      <label id="weightLbLbl"
+        >वज़न (lb):
+        <input
+          type="number"
+          id="weightLb"
+          min="1"
+          max="1100"
+          step="0.1"
+          placeholder="उदा: 143"
+        />
+      </label>
+    </div>
+
+    <label id="genderLbl"
+      >लिंग (optional):
+      <select id="gender">
+        <option value="other" id="genderOtherOpt">– बताना नहीं है –</option>
+        <option value="male" id="genderMaleOpt">पुरुष</option>
+        <option value="female" id="genderFemaleOpt">महिला</option>
+      </select>
+    </label>
+
+    <button id="calcBtn">BMI निकालो</button>
+    <button id="translateBtn" data-lang="hi">Translate to English</button>
+
+    <div id="output" class="result" style="display: none"></div>
+
+    <script>
+      const systemEl = document.getElementById("system");
+      const metricDiv = document.getElementById("metricInputs");
+      const imperialDiv = document.getElementById("imperialInputs");
+      const calcBtn = document.getElementById("calcBtn");
+      const translateBtn = document.getElementById("translateBtn");
+
+      // Hindi to English translation map
+      const translations = {
+        hi: {
+          title: "💪 BMI कैलकुलेटर",
+          description:
+            "अपनी ऊँचाई और वज़न डालें — मैं बताऊँगा कि आपका BMI क्या है और आपको क्या ध्यान रखना चाहिए।",
+          systemLabel: "System चुनें:",
+          heightCmLbl: "ऊँचाई (cm):",
+          weightKgLbl: "वज़न (kg):",
+          heightFtLbl: "ऊँचाई — feet:",
+          heightInLbl: "ऊँचाई — inches:",
+          weightLbLbl: "वज़न (lb):",
+          genderLbl: "लिंग (optional):",
+          genderOtherOpt: "– बताना नहीं है –",
+          genderMaleOpt: "पुरुष",
+          genderFemaleOpt: "महिला",
+          calcBtn: "BMI निकालो",
+          // Placeholders
+          placeholderCm: "उदा: 170",
+          placeholderKg: "उदा: 65",
+          placeholderFt: "उदा: 5",
+          placeholderIn: "उदा: 7",
+          placeholderLb: "उदा: 143",
+          // BMI Classifications and Advice - Hindi
+          underweightCat: "पतला (Underweight)",
+          underweightAdvice:
+            "आपका BMI कम है — पोषणयुक्त भोजन लें और वज़न बढ़ाने पर ध्यान दें।",
+          underweightSuggestions: [
+            "हर 3 घंटे में कुछ पौष्टिक खाएँ।",
+            "प्रोटीन और हेल्दी फैट जैसे मूंगफली, अंडा, दूध, पनीर शामिल करें।",
+            "तनाव से बचें और पर्याप्त नींद लें।",
+          ],
+          underweightPrecautions: [
+            "भूखे रहना या अनियमित भोजन से बचें।",
+            "तेज़ी से वजन बढ़ाने के लिए जंक फूड न खाएँ।",
+          ],
+          normalCat: "सामान्य (Normal)",
+          normalAdvice: "शाबाश! आपका BMI सामान्य सीमा में है। इसे बनाए रखें।",
+          normalSuggestions: [
+            "संतुलित डाइट और नियमित एक्सरसाइज़ करें।",
+            "पर्याप्त पानी पिएँ और नींद पूरी करें।",
+          ],
+          normalPrecautions: [
+            "लंबे समय तक बैठे न रहें।",
+            "शुगर और प्रोसेस्ड फूड की मात्रा सीमित रखें।",
+          ],
+          overweightCat: "मोटापा - स्तर 1 (Overweight)",
+          overweightAdvice:
+            "थोड़ा वजन घटाने की ज़रूरत है — डाइट और रोज़ाना गतिविधि बढ़ायें।",
+          overweightSuggestions: [
+            "30 मिनट वॉक या योगा करें।",
+            "तली हुई चीज़ों से परहेज करें।",
+            "फल और सब्ज़ियाँ ज़्यादा खाएँ।",
+          ],
+          overweightPrecautions: [
+            "अचानक क्रैश डाइट न अपनाएँ।",
+            "मीठा और सॉफ्ट ड्रिंक सीमित करें।",
+          ],
+          obesity1Cat: "मोटापा - स्तर 2 (Obesity class I)",
+          obesity1Advice:
+            "आपका वजन स्वास्थ्य के लिए ख़तरा बन सकता है — डॉक्टर या न्यूट्रिशनिस्ट से सलाह लें।",
+          obesity1Suggestions: [
+            "कार्डियो और स्ट्रेंथ ट्रेनिंग शुरू करें।",
+            "स्मार्ट फूड ट्रैकिंग ऐप्स से अपनी डाइट ट्रैक करें।",
+          ],
+          obesity1Precautions: [
+            "दवाओं से वजन घटाने की कोशिश न करें।",
+            "रात देर तक खाने से बचें।",
+          ],
+          obesity2Cat: "गंभीर मोटापा (Obesity class II+)",
+          obesity2Advice: "तुरन्त चिकित्सा सलाह आवश्यक है।",
+          obesity2Suggestions: [
+            "विशेषज्ञ डॉक्टर से मिलें।",
+            "लंबी अवधि के लिए वजन प्रबंधन योजना बनाएं।",
+          ],
+          obesity2Precautions: [
+            "सेल्फ-ट्रीटमेंट न करें।",
+            "फास्टिंग या अनहेल्दी डाइट से बचें।",
+          ],
+          // Result texts
+          yourBMI: "आपका BMI:",
+          category: "श्रेणी:",
+          idealWeightRange: "Ideal वजन सीमा:",
+          suggestions: "👉 सुझाव:",
+          precautions: "⚠ सावधानियाँ:",
+          note: "नोट:",
+          noteDetail:
+            "BMI एक सामान्य संकेतक है, यह मांसपेशियों और शरीर की संरचना (muscle vs fat) को नहीं बताता।",
+          alert: "कृपया ऊँचाई और वज़न सही से भरें (cm और kg).",
+          alertImperial: "कृपया ऊँचाई (ft,in) और वज़न (lb) भरें.",
+          translateBtnText: "Translate to English",
+        },
+        en: {
+          title: "💪 BMI Calculator",
+          description:
+            "Enter your height and weight — I will tell you your BMI and what you should pay attention to.",
+          systemLabel: "Select System:",
+          heightCmLbl: "Height (cm):",
+          weightKgLbl: "Weight (kg):",
+          heightFtLbl: "Height — feet:",
+          heightInLbl: "Height — inches:",
+          weightLbLbl: "Weight (lb):",
+          genderLbl: "Gender (optional):",
+          genderOtherOpt: "– Prefer not to say –",
+          genderMaleOpt: "Male",
+          genderFemaleOpt: "Female",
+          calcBtn: "Calculate BMI",
+          // Placeholders
+          placeholderCm: "e.g.: 170",
+          placeholderKg: "e.g.: 65",
+          placeholderFt: "e.g.: 5",
+          placeholderIn: "e.g.: 7",
+          placeholderLb: "e.g.: 143",
+          // BMI Classifications and Advice - English
+          underweightCat: "Underweight",
+          underweightAdvice:
+            "Your BMI is low — focus on nutritious meals and gaining weight.",
+          underweightSuggestions: [
+            "Eat something nutritious every 3 hours.",
+            "Include protein and healthy fats like peanuts, eggs, milk, and cheese.",
+            "Avoid stress and get enough sleep.",
+          ],
+          underweightPrecautions: [
+            "Avoid starving or irregular meals.",
+            "Do not eat junk food to gain weight quickly.",
+          ],
+          normalCat: "Normal",
+          normalAdvice:
+            "Great! Your BMI is within the normal range. Maintain it.",
+          normalSuggestions: [
+            "Maintain a balanced diet and regular exercise.",
+            "Drink enough water and complete your sleep.",
+          ],
+          normalPrecautions: [
+            "Avoid sitting for long periods.",
+            "Limit the amount of sugar and processed foods.",
+          ],
+          overweightCat: "Overweight",
+          overweightAdvice:
+            "You need to lose a little weight — increase your diet control and daily activity.",
+          overweightSuggestions: [
+            "Walk or do yoga for 30 minutes.",
+            "Avoid fried foods.",
+            "Eat more fruits and vegetables.",
+          ],
+          overweightPrecautions: [
+            "Do not adopt a crash diet suddenly.",
+            "Limit sweets and soft drinks.",
+          ],
+          obesity1Cat: "Obesity Class I",
+          obesity1Advice:
+            "Your weight may pose a health risk — consult a doctor or nutritionist.",
+          obesity1Suggestions: [
+            "Start cardio and strength training.",
+            "Track your diet with smart food tracking apps.",
+          ],
+          obesity1Precautions: [
+            "Do not attempt to lose weight with medication.",
+            "Avoid eating late at night.",
+          ],
+          obesity2Cat: "Obesity Class II+",
+          obesity2Advice: "Immediate medical advice is necessary.",
+          obesity2Suggestions: [
+            "Consult a specialist doctor.",
+            "Create a long-term weight management plan.",
+          ],
+          obesity2Precautions: [
+            "Do not self-treat.",
+            "Avoid fasting or unhealthy diets.",
+          ],
+          // Result texts
+          yourBMI: "Your BMI:",
+          category: "Category:",
+          idealWeightRange: "Ideal Weight Range:",
+          suggestions: "👉 Suggestions:",
+          precautions: "⚠ Precautions:",
+          note: "Note:",
+          noteDetail:
+            "BMI is a general indicator; it does not account for muscle mass and body composition (muscle vs fat).",
+          alert: "Please enter correct height and weight (cm and kg).",
+          alertImperial: "Please enter height (ft,in) and weight (lb).",
+          translateBtnText: "हिंदी में अनुवाद करें",
+        },
+      };
+
+      // Function to classify BMI (updated to use translation map for categories and advice)
+      function classifyBMI(bmi, lang) {
+        const t = translations[lang];
+
+        if (bmi < 18.5)
+          return {
+            cat: t.underweightCat,
+            advice: t.underweightAdvice,
+            suggestions: t.underweightSuggestions,
+            precautions: t.underweightPrecautions,
+          };
+        if (bmi < 25)
+          return {
+            cat: t.normalCat,
+            advice: t.normalAdvice,
+            suggestions: t.normalSuggestions,
+            precautions: t.normalPrecautions,
+          };
+        if (bmi < 30)
+          return {
+            cat: t.overweightCat,
+            advice: t.overweightAdvice,
+            suggestions: t.overweightSuggestions,
+            precautions: t.overweightPrecautions,
+          };
+        if (bmi < 35)
+          return {
+            cat: t.obesity1Cat,
+            advice: t.obesity1Advice,
+            suggestions: t.obesity1Suggestions,
+            precautions: t.obesity1Precautions,
+          };
+        return {
+          cat: t.obesity2Cat,
+          advice: t.obesity2Advice,
+          suggestions: t.obesity2Suggestions,
+          precautions: t.obesity2Precautions,
+        };
+      }
+
+      // New translation function
+      function translatePage(lang) {
+        const t = translations[lang];
+        document.getElementById("title").textContent = t.title;
+        document.getElementById("description").textContent = t.description;
+        document.getElementById("systemLabel").childNodes[0].nodeValue =
+          t.systemLabel + " ";
+        document.getElementById("heightCmLbl").childNodes[0].nodeValue =
+          t.heightCmLbl + " ";
+        document.getElementById("weightKgLbl").childNodes[0].nodeValue =
+          t.weightKgLbl + " ";
+        document.getElementById("heightFtLbl").childNodes[0].nodeValue =
+          t.heightFtLbl + " ";
+        document.getElementById("heightInLbl").childNodes[0].nodeValue =
+          t.heightInLbl + " ";
+        document.getElementById("weightLbLbl").childNodes[0].nodeValue =
+          t.weightLbLbl + " ";
+        document.getElementById("genderLbl").childNodes[0].nodeValue =
+          t.genderLbl + " ";
+        document.getElementById("genderOtherOpt").textContent =
+          t.genderOtherOpt;
+        document.getElementById("genderMaleOpt").textContent = t.genderMaleOpt;
+        document.getElementById("genderFemaleOpt").textContent =
+          t.genderFemaleOpt;
+        calcBtn.textContent = t.calcBtn;
+        translateBtn.textContent =
+          lang === "hi" ? "Translate to English" : "Translate to Hindi";
+        document.documentElement.lang = lang; // Update HTML language attribute
+
+        // FIX: Update Placeholders
+        document.getElementById("heightCm").placeholder = t.placeholderCm;
+        document.getElementById("weightKg").placeholder = t.placeholderKg;
+        document.getElementById("heightFt").placeholder = t.placeholderFt;
+        document.getElementById("heightIn").placeholder = t.placeholderIn;
+        document.getElementById("weightLb").placeholder = t.placeholderLb;
+        // END FIX
+
+        // Update button's data attribute to store current language
+        translateBtn.setAttribute("data-lang", lang);
+
+        // Re-calculate and re-render result if output is visible
+        if (document.getElementById("output").style.display === "block") {
+          calcBtn.click(); // This will re-run the calculation and classification with the new language
+        }
+      }
+
+      // Event listener for the translation button
+      translateBtn.addEventListener("click", () => {
+        const currentLang = translateBtn.getAttribute("data-lang");
+        const newLang = currentLang === "hi" ? "en" : "hi";
+        translatePage(newLang);
+      });
+
+      // Existing event listener for system change
+      systemEl.addEventListener("change", () => {
+        metricDiv.style.display =
+          systemEl.value === "metric" ? "block" : "none";
+        imperialDiv.style.display =
+          systemEl.value === "imperial" ? "block" : "none";
+      });
+
+      function toFixedNoEx(n, digits = 1) {
+        return Number(
+          Math.round(n * Math.pow(10, digits)) / Math.pow(10, digits)
+        ).toFixed(digits);
+      }
+
+      // Updated calculation button listener
+      calcBtn.addEventListener("click", () => {
+        const lang = translateBtn.getAttribute("data-lang");
+        const t = translations[lang];
+
+        let heightM, weightKg;
+        if (systemEl.value === "metric") {
+          const h = parseFloat(document.getElementById("heightCm").value);
+          const w = parseFloat(document.getElementById("weightKg").value);
+          if (!h || !w) {
+            alert(t.alert);
+            return;
+          }
+          heightM = h / 100;
+          weightKg = w;
+        } else {
+          const ft = parseFloat(document.getElementById("heightFt").value || 0);
+          const inch = parseFloat(
+            document.getElementById("heightIn").value || 0
+          );
+          const lb = parseFloat(document.getElementById("weightLb").value);
+          if ((!ft && !inch) || !lb) {
+            alert(t.alertImperial);
+            return;
+          }
+          const totalIn = ft * 12 + inch;
+          const heightCm = totalIn * 2.54;
+          heightM = heightCm / 100;
+          weightKg = lb * 0.45359237;
+        }
+
+        const bmi = weightKg / (heightM * heightM);
+        const bmiRounded = parseFloat(toFixedNoEx(bmi, 1));
+        const cls = classifyBMI(bmi, lang); // Use the current language
+
+        const minIdealKg = 18.5 * (heightM * heightM);
+        const maxIdealKg = 24.9 * (heightM * heightM);
+
+        const output = document.getElementById("output");
+        output.innerHTML = `
+          <div><span class="highlight">${t.yourBMI}</span> ${bmiRounded}</div>
+          <div><span class="highlight">${t.category}</span> ${cls.cat}</div>
+          <div style="margin-top:8px;">${cls.advice}</div>
+          <hr />
+          <div><b>${t.idealWeightRange}</b> ${toFixedNoEx(
+          minIdealKg,
+          1
+        )} kg – ${toFixedNoEx(maxIdealKg, 1)} kg</div>
+          <div class="suggestions"><b>${t.suggestions}</b><ul>${cls.suggestions
+          .map((s) => `<li>${s}</li>`)
+          .join("")}</ul></div>
+          <div class="precautions"><b>${t.precautions}</b><ul>${cls.precautions
+          .map((s) => `<li>${s}</li>`)
+          .join("")}</ul></div>
+          <hr />
+          <div style="font-size:0.9em; color:#ccc;">
+            <b>${t.note}</b> ${t.noteDetail}
+          </div>
+        `;
+        output.style.display = "block";
+      });
+    </script>
+  </body>
+</html>
